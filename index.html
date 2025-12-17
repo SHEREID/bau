@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联邦调查档案系统</title>
+    <style>
+        /* 基础样式 - 档案袋风格 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #f5f1e8; /* 牛皮纸颜色 */
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-gap: 20px;
+        }
+        
+        /* 档案袋装饰 */
+        .file-tab {
+            position: absolute;
+            top: -20px;
+            right: 30px;
+            background-color: #8b7355;
+            color: #f5f1e8;
+            padding: 5px 15px;
+            border-radius: 5px 5px 0 0;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        
+        /* 面板样式 */
+        .panel {
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 2px solid #8b7355;
+            border-radius: 5px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .panel:hover {
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .full-width {
+            grid-column: 1 / span 2;
+        }
+        
+        /* 标题样式 */
+        h1, h2, h3 {
+            color: #5d432c; /* 深棕色 */
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #8b7355;
+            padding-bottom: 5px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        h2 {
+            font-size: 20px;
+        }
+        
+        /* 按钮和链接样式 */
+        .btn {
+            display: inline-block;
+            background-color: #8b7355;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin: 5px;
+            transition: background-color 0.3s;
+            font-size: 14px;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background-color: #5d432c;
+        }
+        
+        .btn-small {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+        
+        /* 交互区域 */
+        .interactive {
+            background-color: #f9f5ed;
+            border: 1px dashed #8b7355;
+            border-radius: 3px;
+            padding: 15px;
+            margin-top: 15px;
+            min-height: 100px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        /* 时间线样式 */
+        .timeline-item {
+            border-left: 2px solid #8b7355;
+            padding-left: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .timeline-item:before {
+            content: "";
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            background-color: #8b7355;
+            border-radius: 50%;
+        }
+        
+        .timeline-date {
+            font-weight: bold;
+            color: #5d432c;
+        }
+        
+        /* 线索和证据样式 */
+        .clue-item {
+            background-color: white;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #8b7355;
+        }
+        
+        /* 角色信息样式 */
+        .character-card {
+            background-color: white;
+            border: 1px solid #8b7355;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .character-name {
+            font-weight: bold;
+            color: #5d432c;
+            font-size: 18px;
+        }
+        
+        /* 地图样式 */
+        .map-container {
+            background-color: #f0ede4;
+            border: 1px solid #8b7355;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #5d432c;
+            font-style: italic;
+        }
+        
+        /* 登录区域 */
+        .login-form {
+            max-width: 300px;
+            margin: 20px auto;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #5d432c;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #8b7355;
+            border-radius: 3px;
+            background-color: #f9f5ed;
+        }
+        
+        /* 隐藏内容，通过JS显示 */
+        .hidden {
+            display: none;
+        }
+        
+        /* 档案标签样式 */
+        .file-label {
+            display: inline-block;
+            background-color: #e8e2d5;
+            color: #5d432c;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            border: 1px solid #d4c9b4;
+        }
+        
+        /* 状态指示器 */
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-active {
+            background-color: #4CAF50;
+        }
+        
+        .status-inactive {
+            background-color: #f44336;
+        }
+        
+        .status-unknown {
+            background-color: #FF9800;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .full-width {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部标题 -->
+    <div class="panel full-width">
+        <div class="file-tab">机密档案</div>
+        <h1>美国联邦调查局行为分析科</h1>
+        <p style="text-align: center; color: #666;">访问级别：<span id="access-level">待验证</span> | 探员：<span id="current-character">未登陆</span></p>
+    </div>
+    
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 左侧列 -->
+        <div>
+            <!-- 角色登录面板 -->
+            <div class="panel">
+                <h2>欢迎回来，探员</h2>
+                <div class="login-form">
+                    <div class="form-group">
+                        <label for="character-select">用户名：</label>
+                        <select id="character-select">
+                            <option value="">-- 请输入您的姓名 --</option>
+                            <option value="agent">Derek Morgan (访问等级：B)</option>
+                            <option value="analyst">Aaron Hotchner (访问等级：A)</option>
+                            <option value="scientist">Spencer Reid (访问等级：C)</option>
+                            <option value="director">Jason Gideon (访问等级：S)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">访问密码：</label>
+                        <input type="password" id="password" placeholder="请输入您的密码">
+                    </div>
+                    <button class="btn" onclick="login()">登录系统</button>
+                    <button class="btn" onclick="logout()">注销</button>
+                </div>
+                
+                <div class="interactive" id="character-info">
+                    <!-- 角色信息将通过JS动态加载 -->
+                    <p style="color: #888; text-align: center;">请登录以查看详细信息</p>
+                </div>
+            </div>
+            
+            <!-- 时间线面板 -->
+            <div class="panel">
+                <h2>案件时间线</h2>
+                <div class="timeline-item">
+                    <div class="timeline-date">1955年</div>
+                    <p>Jason Gideon出生。</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">1965年</div>
+                    <p>Aaron Hotchner出生。</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">1981年</div>
+                    <p>Spencer Reid出生。</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-date">1992年</div>
+                    <p>Aaron Hotchner在华盛顿特区的乔治华盛顿大学获得法学博士学位后成为检察官。</p>
+                </div>
+                <button class="btn btn-small" onclick="toggleTimeline()">展开完整时间线</button>
+                <div id="full-timeline" class="hidden">
+                    <div class="timeline-item">
+                        <div class="timeline-date">1993年</div>
+                        <p>Spencer Reid毕业于拉斯维加斯高中，毕业后进入美国加州理工大学继续深造。</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">1997年</div>
+                        <p>David Rossi离开BAU。</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">1999年</div>
+                        <p>Jason Gideon离婚。</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2003年</div>
+                        <p>Spencer Reid进入FBI学院，与两人第一次见面。</p>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">2004年12月</div>
+                        <p>罗阿诺克的蓝岭公园已经发生了三起扼杀案，警方不得不向行为分析科请求帮助。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右侧列 -->
+        <div>
+            <!-- 线索收集面板 -->
+            <div class="panel">
+                <h2>案件线索</h2>
+                <div class="clue-item">
+                    <strong>线索#001</strong> - 受害者：Celeste Ferami、April Sutherford、Darci Corbett
+                    <div><span class="file-label">照片证据</span><span class="file-label">犯罪现场</span></div>
+                    <button class="btn btn-small" onclick="viewClue(1)">查看详情</button>
+                </div>
+                <div class="clue-item">
+                    <strong>线索#002</strong> - 目击者：Marvin Leopold
+                    <div><span class="file-label">证人证词</span><span class="file-label">心理评估</span></div>
+                    <button class="btn btn-small" onclick="viewClue(2)">查看详情</button>
+                </div>
+                <div class="clue-item">
+                    <strong>线索#003</strong> - 异常：Yith
+                    <div><span class="file-label">幻视图像</span><span class="file-label">异常分析</span></div>
+                    <button class="btn btn-small" onclick="viewClue(3)">查看详情</button>
+                </div>
+                <button class="btn btn-small" onclick="addClue()">添加新线索</button>
+                
+                <div class="interactive" id="clue-detail">
+                    <!-- 线索详情将通过JS动态加载 -->
+                    <p style="color: #888; text-align: center;">点击线索查看详情</p>
+                </div>
+            </div>
+            
+            <!-- 地图面板 -->
+            <div class="panel">
+                <h2>罗阿诺克</h2>
+                <div class="map-container" id="map-area">
+                    地图加载中...<br>
+                    <small>点击地点标记查看详情</small>
+                </div>
+                <div style="margin-top: 10px;">
+                    <button class="btn btn-small" onclick="showLocation('downtown')">蓝岭公园</button>
+                    <button class="btn btn-small" onclick="showLocation('factory')">马特罗夫公寓</button>
+                    <button class="btn btn-small" onclick="showLocation('forest')">皇冠咖啡厅</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 全宽度面板 -->
+        <div class="panel full-width">
+            <h2>调查记录</h2>
+            <div class="form-group">
+                <textarea id="investigation-notes" rows="6" style="width: 100%; padding: 10px; border: 1px solid #8b7355; background-color: #f9f5ed;" placeholder="第75次为您效劳..."></textarea>
+            </div>
+            <button class="btn" onclick="saveNotes()">保存记录</button>
+            <button class="btn" onclick="clearNotes()">清空记录</button>
+            <span id="save-status" style="margin-left: 10px; color: #5d432c;"></span>
+        </div>
+        
+        <!-- 档案目录 -->
+        <div class="panel full-width">
+            <h2>档案目录</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <div class="character-card" style="width: calc(25% - 10px); min-width: 200px;">
+                    <div class="character-name"><span class="status-indicator status-active"></span>案件档案 PD-003</div>
+                    <p>犯罪现场初步报告</p>
+                    <button class="btn btn-small" onclick="viewFile('case-IN-001')">打开</button>
+                </div>
+                <div class="character-card" style="width: calc(25% - 10px); min-width: 200px;">
+                    <div class="character-name"><span class="status-indicator status-active"></span>证词记录 ML-014</div>
+                    <p>目击者的陈述</p>
+                    <button class="btn btn-small" onclick="viewFile('witness-W-045')">打开</button>
+                </div>
+                <div class="character-card" style="width: calc(25% - 10px); min-width: 200px;">
+                    <div class="character-name"><span class="status-indicator status-unknown"></span>证物提取 NM-019</div>
+                    <p>受害者遗物</p>
+                    <button class="btn btn-small" onclick="viewFile('tech-TR-789')">打开</button>
+                </div>
+                <div class="character-card" style="width: calc(25% - 10px); min-width: 200px;">
+                    <div class="character-name"><span class="status-indicator status-inactive"></span>行动日志 CM-075</div>
+                    <p>异常情况说明</p>
+                    <button class="btn btn-small" onclick="viewFile('log-AL-334')">打开</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 系统状态栏 -->
+    <div style="text-align: center; margin-top: 30px; color: #666; font-size: 14px;">
+        <hr style="border: none; border-top: 1px dashed #8b7355; margin: 20px 0;">
+        <p>美国联邦调查局行为分析科 | 最后更新: <span id="current-date">2023年11月6日</span> | 系统状态: <span style="color: #4CAF50;">● 运行中</span></p>
+    </div>
+
+    <script>
+        // 设置当前日期
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('zh-CN');
+        
+        // 角色信息数据
+        const characters = {
+            agent: {
+                name: "Derek Morgan",
+                access: "B",
+                description: "特别探员。外勤特工，精通于爆炸物、痴迷和强迫行为。",
+                clearance: "可访问：部分档案、行动日志、原始证据"
+            },
+            analyst: {
+                name: "Aaron Hotchner",
+                access: "A",
+                description: "特别探员。39岁，行政主管，负责线索整合和案件报告。",
+                clearance: "可访问：全部档案、证人陈述、证物信息"
+            },
+            scientist: {
+                name: "Spencer Reid",
+                access: "C",
+                description: "实习探员。23岁，负责地理侧写和提供信息。",
+                clearance: "可访问：技术报告、实验数据、异常分析"
+            },
+            director: {
+                name: "Jason Gideon",
+                access: "S",
+                description: "高级特别探员。49岁，部门负责人，拥有最高现场指挥权限。",
+                clearance: "可访问：全部信息、人事档案、机密指令"
+            }
+        };
+        
+        // 线索数据
+        const clues = {
+            1: {
+                title: "线索#001 - 受害者图片",
+                content: "拍摄于案发现场。分别为Celeste Ferami、April Sutherford、Darci Corbett。三人皆为身体健壮的年轻女慢跑者，黑发，棕色眼睛，深色皮肤，但却在蓝岭公园慢跑时，被诱拐至隐蔽区域慢慢扼死。",
+                tags: ["照片证据", "犯罪现场", "现场记录"],
+                status: "已验证"
+            },
+            2: {
+                title: "线索#002 - 目击者陈述",
+                content: "证人描述称，看到一个人与第三名受害者曾待在一起，无法辨认嫌疑人。",
+                tags: ["证人证词", "心理评估", "现场目击"],
+                status: "待核实"
+            },
+            3: {
+                title: "线索#003 - 异常现象记录",
+                content: "等待调查员提供",
+                tags: ["幻视图像", "异常分析", "技术证据"],
+                status: "待解锁"
+            }
+        };
+        
+        // 地图位置数据
+        const locations = {
+            downtown: {
+                name: "蓝岭公园",
+                description: "三次报告案发现场的地点。三位女性尸体被丢在浅浅的土坑里，抛尸的手法相当粗略，地点却距离主干道很远。公园中树林密集、地形复杂，建议进行二次调查。",
+                status: "监视中"
+            },
+            factory: {
+                name: "马特罗夫公寓",
+                description: "不明嫌犯的公寓。现场没有太多的陈设，除了卧室里堆着各种看起来很古老的宗教物品。",
+                status: "待搜寻"
+            },
+            forest: {
+                name: "皇冠咖啡厅",
+                description: "咖啡厅看起来已经有一段历史了，店内空间并不大，装饰也非常传统。休闲时间的最佳选择。",
+                status: "开放中"
+            }
+        };
+        
+        // 登录函数
+        function login() {
+            const characterSelect = document.getElementById('character-select');
+            const password = document.getElementById('password').value;
+            const selectedCharacter = characterSelect.value;
+            
+            if (!selectedCharacter) {
+                alert("请输入您的姓名");
+                return;
+            }
+            
+            if (!password) {
+                alert("请输入您的密码");
+                return;
+            }
+            
+            // 简单密码验证（实际应用中需要更安全的验证）
+            const validPasswords = {
+                agent: "0906",
+                analyst: "0502",
+                scientist: "1114",
+                director: "0926"
+            };
+            
+            if (password !== validPasswords[selectedCharacter]) {
+                alert("密码错误！请输入正确的密码");
+                return;
+            }
+            
+            const character = characters[selectedCharacter];
+            
+            // 更新界面显示
+            document.getElementById('access-level').textContent = `等级 ${character.access}`;
+            document.getElementById('current-character').textContent = character.name;
+            
+            // 显示角色信息
+            const characterInfoDiv = document.getElementById('character-info');
+            characterInfoDiv.innerHTML = `
+                <h3>${character.name}</h3>
+                <p><strong>描述：</strong>${character.description}</p>
+                <p><strong>访问权限：</strong>${character.clearance}</p>
+                <p><strong>登录时间：</strong>${new Date().toLocaleTimeString('zh-CN')}</p>
+            `;
+            
+            // 显示登录成功消息
+            alert(`身份验证通过！欢迎，${character.name}。`);
+        }
+        
+        // 注销函数
+        function logout() {
+            document.getElementById('access-level').textContent = '待验证';
+            document.getElementById('current-character').textContent = '未选择';
+            document.getElementById('character-info').innerHTML = '<p style="color: #888; text-align: center;">请登录以查看详细信息</p>';
+            document.getElementById('character-select').value = '';
+            document.getElementById('password').value = '';
+            alert("已注销当前身份信息");
+        }
+        
+        // 切换时间线显示
+        function toggleTimeline() {
+            const fullTimeline = document.getElementById('full-timeline');
+            const button = document.querySelector('button[onclick="toggleTimeline()"]');
+            
+            if (fullTimeline.classList.contains('hidden')) {
+                fullTimeline.classList.remove('hidden');
+                button.textContent = '收起时间线';
+            } else {
+                fullTimeline.classList.add('hidden');
+                button.textContent = '展开完整时间线';
+            }
+        }
+        
+        // 查看线索详情
+        function viewClue(clueId) {
+            const clue = clues[clueId];
+            const clueDetailDiv = document.getElementById('clue-detail');
+            
+            let tagsHTML = '';
+            clue.tags.forEach(tag => {
+                tagsHTML += `<span class="file-label">${tag}</span>`;
+            });
+            
+            clueDetailDiv.innerHTML = `
+                <h3>${clue.title}</h3>
+                <p>${clue.content}</p>
+                <p><strong>标签：</strong>${tagsHTML}</p>
+                <p><strong>状态：</strong>${clue.status}</p>
+                <button class="btn btn-small" onclick="closeClueDetail()">关闭详情</button>
+            `;
+        }
+        
+        // 关闭线索详情
+        function closeClueDetail() {
+            document.getElementById('clue-detail').innerHTML = '<p style="color: #888; text-align: center;">点击线索查看详情</p>';
+        }
+        
+        // 添加新线索
+        function addClue() {
+            const clueTitle = prompt("输入新线索标题：");
+            if (clueTitle) {
+                alert(`线索"${clueTitle}"已添加到待处理列表。`);
+                // 在实际应用中，这里会触发将线索添加到数据库或列表的逻辑
+            }
+        }
+        
+        // 显示地图位置
+        function showLocation(locationId) {
+            const location = locations[locationId];
+            const mapArea = document.getElementById('map-area');
+            
+            mapArea.innerHTML = `
+                <div style="text-align: center;">
+                    <h3 style="color: #5d432c; margin-bottom: 10px;">${location.name}</h3>
+                    <p>${location.description}</p>
+                    <p><strong>状态：</strong> ${location.status}</p>
+                    <button class="btn btn-small" onclick="resetMap()" style="margin-top: 15px;">返回地图</button>
+                </div>
+            `;
+        }
+        
+        // 重置地图显示
+        function resetMap() {
+            document.getElementById('map-area').innerHTML = `
+                地图加载中...<br>
+                <small>点击地点标记查看详情</small>
+            `;
+        }
+        
+        // 打开档案
+        function openFile(fileId) {
+            alert(`正在打开档案：${fileId}...\n（在实际应用中，这里会显示档案的详细内容）`);
+            // 在实际应用中，这里会加载并显示档案的详细内容
+        }
+
+       // 查看档案详情（不弹窗，显示在下方）
+       function viewFile(fileId) {
+           const fileDetails = {
+               'case-IN-001': {
+                   title: '案件档案 PD-003',
+                   content: '犯罪现场初步报告。出现第三名受害者尸体，地点：蓝岭公园，含一名目击者报告。申请向行为分析科请求帮助，初步分类：连环杀人案。',
+                   status: '进行中'
+               },
+               'witness-W-045': {
+                   title: '证词记录 ML-014',
+                   content: '目击者的陈述。等待调查员提供。证人声称看到一个男性与第三名受害者曾待在一起，无法辨认嫌疑人，时间为凌晨5:00-6:30之间。证人心理评估：暂无。',
+                   status: '未验证'
+               },
+               'tech-TR-789': {
+                   title: '证物提取 NM-019',
+                   content: '等待调查员提供。',
+                   status: '未提交'
+               },
+               'log-AL-334': {
+                   title: '行动日志 CM-075',
+                   content: '异常情况说明。等待调查员提供。行为分析科某探员于12月20日12:30进入XXX。',
+                   status: '已封存'
+               }
+           };
+    
+           const file = fileDetails[fileId];
+           if (!file) return;
+           
+           // 创建一个显示区域（如果没有的话）
+           let detailArea = document.getElementById('file-detail-area');
+           if (!detailArea) {
+               detailArea = document.createElement('div');
+               detailArea.id = 'file-detail-area';
+               detailArea.className = 'interactive';
+               detailArea.style.marginTop = '20px';
+               
+               // 插入到档案目录面板的后面
+               const archivePanel = document.querySelector('.panel.full-width:last-child');
+               archivePanel.appendChild(detailArea);
+           }
+    
+           detailArea.innerHTML = `
+               <h3>${file.title} <span class="file-label">${file.status}</span></h3>
+               <p>${file.content}</p>
+               <button class="btn btn-small" onclick="closeFileDetail()">关闭详情</button>
+           `;
+       }
+
+       // 关闭档案详情
+       function closeFileDetail() {
+           const detailArea = document.getElementById('file-detail-area');
+           if (detailArea) {
+               detailArea.innerHTML = '<p style="color: #888; text-align: center;">点击档案卡片查看详情</p>';
+           }
+       }
+        
+        // 保存调查笔记
+        function saveNotes() {
+            const notes = document.getElementById('investigation-notes').value;
+            localStorage.setItem('investigationNotes', notes);
+            document.getElementById('save-status').textContent = `记录已保存 (${new Date().toLocaleTimeString('zh-CN')})`;
+            
+            // 3秒后清除保存状态
+            setTimeout(() => {
+                document.getElementById('save-status').textContent = '';
+            }, 3000);
+        }
+        
+        // 清空调查笔记
+        function clearNotes() {
+            if (confirm("确定要清空所有记录吗？")) {
+                document.getElementById('investigation-notes').value = '';
+                localStorage.removeItem('investigationNotes');
+                document.getElementById('save-status').textContent = '记录已清空';
+                
+                // 3秒后清除状态
+                setTimeout(() => {
+                    document.getElementById('save-status').textContent = '';
+                }, 3000);
+            }
+        }
+        
+        // 页面加载时恢复保存的笔记
+        window.onload = function() {
+            const savedNotes = localStorage.getItem('investigationNotes');
+            if (savedNotes) {
+                document.getElementById('investigation-notes').value = savedNotes;
+            }
+        };
+    </script>
+</body>
+</html>
